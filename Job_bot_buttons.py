@@ -8,6 +8,9 @@ TOKEN = "8523604912:AAGvRGgakqxpWYZQn_0QnapElr4xk7A6yDQ"
 bot = telebot.TeleBot(TOKEN)
 # -----------------------------
 
+# یوزرنیم کانال شما
+CHANNEL_USERNAME = "@WazifaYab_Afghanistan"  # جایگزین کنید با یوزرنیم کانالتون
+
 # اتصال به دیتابیس
 db = sqlite3.connect("users.db", check_same_thread=False)
 cursor = db.cursor()
@@ -23,13 +26,30 @@ db.commit()
 
 # -----------------------------
 # لیست شغل‌ها (می‌توانید تغییر دهید)
-jobs_list = ["آشپز", "مديرمالي", "مديراداري", "بازارياب", "ديزاينر", "برقکار", "مديرپروژه", "صفاکار", "گارد", "عکاس", "فيلمبردار", "مديرفرهنگي", "موشن گرافيک", "کارمنداجتماعي", "استادکامپيوتر", "معلم", "انجينير", "نرس", "گدامدار", "داکتر", "فارمسست", "سروير", "واکسيناتور", "ويزيتور", "مديرمنابع بشري", "حسابدار", "ترجمان", "کارآموز"]
+jobs_list = ["آشپز", "مديرمالي", "مديراداري", "بازارياب", "ديزاينر", "برقکار", 
+             "مديرپروژه", "صفاکار", "قابله", "خياط", "فزيوتراپيست", "گارد", "عکاس", "فيلمبردار", "مديرفرهنگي", 
+             "موشن گرافيک", "کارمنداجتماعي", "استادکامپيوتر", "معلم", "انجينير", 
+             "نرس", "گدامدار", "داکتر", "جوشکار", "فارمسست", "سروير", "واکسيناتور", "ويزيتور", 
+             "مديرمنابع بشري", "حسابدار", "ترجمان", "کارآموز"]
 
 # -----------------------------
-# دستور /start با کیبورد شغل‌ها
+# دستور /start با چک عضویت و کیبورد شغل‌ها
 @bot.message_handler(commands=['start'])
 def start(msg):
     chat_id = msg.chat.id
+    
+    # چک کردن عضویت کاربر در کانال
+    try:
+        member = bot.get_chat_member(CHANNEL_USERNAME, chat_id)
+        if member.status in ['left', 'kicked']:
+            bot.send_message(chat_id, f"⚠️ شما باید ابتدا عضو کانال {CHANNEL_USERNAME} شوید تا بتوانید از ربات استفاده کنید.")
+            return  # خروج از تابع
+    except Exception as e:
+        bot.send_message(chat_id, "خطایی در بررسی عضویت شما رخ داد. لطفاً دوباره تلاش کنید.")
+        print(f"Error checking membership: {e}")
+        return
+
+    # اگر عضو بود ادامه کد
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
     for job in jobs_list:
         markup.add(types.KeyboardButton(job))
@@ -37,6 +57,7 @@ def start(msg):
                      "سلام! خوش آمدید.\nلطفاً شغل خود را انتخاب کنید:",
                      reply_markup=markup)
 
+# -----------------------------
 # دریافت انتخاب شغل از کاربر
 @bot.message_handler(func=lambda m: m.text in jobs_list)
 def save_job(msg):
@@ -72,4 +93,4 @@ def channel_post(msg):
 # -----------------------------
 # اجرای ربات
 print("Bot with buttons is running...")
-bot.polling()
+bot.infinity_polling()
